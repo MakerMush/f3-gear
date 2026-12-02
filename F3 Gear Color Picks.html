@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F3 Gear Color Picks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: blunt, practical, locker-room order sheet — tap, pick, post
+   IDEA: a team-dealer swatch card you mark up and hand back
+   PICTURE: garment silhouettes in the ordered color, tappable color chips beneath
+   COLOUR and TYPE: black field, white cards, one signal red; Barlow Condensed + Barlow
+   LAYOUT: black header with 3 steps, filter row, card grid, sticky send bar at the bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f1ef,#0f0f10);--card:light-dark(#fff,#1b1c1e);--ink:light-dark(#111,#f2f2f2);
+--mut:light-dark(#5c5f63,#a4a7ab);--line:light-dark(#d9d9d6,#34363a);--band:#0d0d0d;--bandink:#f4f4f4;
+--red:light-dark(#c8102e,#ff4d5e);--chipline:light-dark(rgba(0,0,0,.25),rgba(255,255,255,.3));--garm:light-dark(#b9bbbe,#55585d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,.num,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandink)}
+h1{font-size:clamp(34px,5.5vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+.lede{max-width:64ch;color:#c9cacc;margin:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:24px;padding:0;list-style:none;counter-reset:s}
+.steps li{border:1px solid #3a3b3e;border-radius:10px;padding:14px 16px 14px 56px;position:relative;color:#d9dadc;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:10px;font:700 32px/1 "Barlow Condensed",sans-serif;color:#ff5a68}
+.steps b{color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:22px}
+.who label{display:grid;gap:4px;font-weight:600;color:#fff}
+input,textarea{font:16px Barlow,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;min-height:44px;width:100%}
+header input{width:min(320px,80vw);border-color:#55575b}
+.facts{color:#9fa1a4;font-size:15px;margin-top:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.tools .lbl{color:var(--mut);font-size:15px;margin-inline-end:4px}
+button,.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.has-pick{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.top{display:flex;gap:14px;align-items:flex-start}
+.pic{flex:none;width:92px;height:92px;border-radius:10px;background:var(--garm);display:grid;place-items:center;gap:0;grid-auto-flow:column}
+.pic svg{width:80px;height:80px}.pic.two svg{width:52px;height:52px}
+.num{font-size:15px;font-weight:700;color:var(--mut)}
+.nm{font-weight:600;font-size:17px;line-height:1.25;margin:2px 0 4px}
+.code{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font:700 15px "Barlow Condensed",sans-serif;padding:3px 10px;border-radius:6px;background:var(--ink);color:var(--card)}
+.tag.no{background:var(--red);color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:2px}
+.chip{width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;position:relative}
+.chip span{width:28px;height:28px;border-radius:50%;border:1px solid var(--chipline);position:relative;display:block}
+.chip span i{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;border:1px solid var(--chipline)}
+.chip[aria-pressed=true]{background:transparent}
+.chip[aria-pressed=true] span{outline:3px solid var(--red);outline-offset:3px}
+.chip[aria-pressed=true]::after{content:"✓";position:absolute;font:700 15px Barlow;color:#fff;text-shadow:0 0 3px #000}
+.chip:disabled{cursor:default}
+.chip:disabled span{outline:2px dashed var(--mut);outline-offset:3px}
+.picked{font-size:15px;margin:0;color:var(--ink)}
+.picked b{color:var(--red)}
+details{font-size:14px;color:var(--mut)}
+summary{cursor:pointer;min-height:32px;display:flex;align-items:center;color:var(--ink);font-weight:500}
+.note{font-size:14px;color:var(--mut);margin:0}
+.card a.ph{color:var(--ink);font-size:14px;font-weight:600}
+.over{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:6px}
+.over div{border-inline-start:4px solid var(--ink);padding:4px 0 4px 14px}
+h2{font-size:32px;line-height:1.05;margin:0 0 8px}
+.small{font-size:14px;color:var(--mut);max-width:80ch}
+.notes{margin-top:36px;max-width:640px}
+.notes label{font-weight:600;display:block;margin-bottom:6px}
+textarea{min-height:90px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--band);color:var(--bandink);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));z-index:5;border-top:1px solid #333}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .count{font:700 22px "Barlow Condensed",sans-serif;margin-inline-end:auto}
+.bar .count small{font:400 14px Barlow,sans-serif;color:#b9bbbe;display:block}
+.bar .btn,.bar button{border-color:#f4f4f4;color:#f4f4f4}
+.bar .send{background:#ff4d5e;border-color:#ff4d5e;color:#fff}
+.bar .send[aria-disabled=true]{opacity:.45;pointer-events:none}
+#out{display:none;width:100%;margin-top:8px;min-height:160px;color:var(--ink)}
+.toast{font-size:14px;color:#d9dadc;width:100%;min-height:0}
+.tally summary{min-height:44px}
+.tally textarea{min-height:140px;margin-top:6px}
+#tally table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;margin-top:12px;font-size:15px}
+#tally th,#tally td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#tally td:first-child,#tally th:first-child{text-align:right;width:4em;font-weight:700}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start!important;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mut);font-weight:400}}
+@media(max-width:600px){.pic{width:76px;height:76px}.pic svg{width:66px;height:66px}.pic.two svg{width:42px;height:42px}.bar .count{width:100%}.bar .btn,.bar button{flex:1}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s,box-shadow .15s}}
+
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.modes button{border-color:#f4f4f4;color:#f4f4f4;font-size:16px}
+.modes button[aria-pressed=true]{background:#f4f4f4;color:#0d0d0d}
+.modehint{color:#b9bbbe;font-size:15px;margin:8px 0 0}
+.panel[hidden]{display:none}
+h3{font:700 24px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0 0 10px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:26px}
+.type{min-height:132px;flex-direction:column;gap:6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:12px 8px;white-space:normal;text-align:center}
+.type svg{width:64px;height:64px}
+.type svg *{fill:var(--garm)}
+.type[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.type[aria-pressed=true] svg *{fill:var(--ink)}
+.type small{font-weight:400;color:var(--mut);font-size:13px}
+.wishes{display:grid;gap:16px}
+.wish{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.wish.has-pick{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .lbl{font-size:14px;color:var(--mut);width:5.2em;flex:none}
+.seg{min-height:38px;padding:0 14px;font-size:14px;border-width:1.5px}
+.fams{display:flex;flex-wrap:wrap;gap:8px}
+.fam{min-height:40px;padding:0 14px 0 8px;gap:8px;font-weight:500;border:1.5px solid var(--line)}
+.fam i{width:24px;height:24px;border-radius:50%;border:1px solid var(--chipline);display:block;flex:none}
+.fam[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.fam[aria-pressed=true]::after{content:"✓";color:var(--red);font-weight:700}
+.empty{font-size:15px;color:var(--mut);margin:0}
+.whead{display:flex;align-items:center;gap:12px}
+.whead svg{width:44px;height:44px;flex:none}
+.whead svg *{fill:var(--ink)}
+.whead button{margin-inline-start:auto;min-height:36px;font-size:14px;border-color:var(--line);color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>F3 gear order: tell Balto what you'd actually wear</h1>
+<p class="lede">We get 15 options from the printer, and right now they're almost all black. Tell Balto what you'd buy so the extra slots go to colors guys actually want.</p>
+<div class="who"><label for="nm">Your F3 name<input id="nm" autocomplete="nickname" placeholder="e.g. Ripcord"></label></div>
+<div class="modes" role="group" aria-label="How do you want to pick?">
+<button data-mode="colors" aria-pressed="true">I just want a color</button>
+<button data-mode="styles" aria-pressed="false">Pick exact styles</button>
+</div>
+<p class="modehint" id="modehint"></p>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section class="panel" id="p-colors">
+<h3>1. What would you wear?</h3>
+<div class="types" id="types"></div>
+<div class="wishes" id="wishes"></div>
+<p class="empty" id="nowish">Tap one or more shirt types above to see the colors you can get.</p>
+</section>
+
+<section class="panel" id="p-styles" hidden>
+<div class="tools" role="group" aria-label="Filter styles">
+<span class="lbl">Show:</span>
+<button data-f="all" aria-pressed="true">All 13</button>
+<button data-f="yes" aria-pressed="false">Has colors</button>
+<button data-f="mine" aria-pressed="false">My picks</button>
+<button data-f="no" aria-pressed="false">Black only</button>
+</div>
+<div class="grid" id="grid"></div>
+<section style="margin-top:44px">
+<h2>Where the list overlaps</h2>
+<p class="small">Several styles are close substitutes, so these are the slots that could go to a new color.</p>
+<div class="over">
+<div><strong>Black short-sleeve performance tees (6)</strong><br><span class="small">#1 Sport-Tek Competitor, #5 OGIO Pulse, #10 Richardson Clutch, #11 UA Team Tech, #12 MudGear Fitted, #13 MudGear Loose</span></div>
+<div><strong>Sleeveless (2)</strong><br><span class="small">#3 Sport-Tek sleeveless tee and #4 Sport-Tek tank: same fabric, different cut</span></div>
+<div><strong>Long-sleeve performance (2)</strong><br><span class="small">#2 Sport-Tek Competitor LS and #9 OGIO Long Sleeve Pulse</span></div>
+</div>
+</section>
+</section>
+
+<div class="notes">
+<label for="notes">Anything else for Balto? (optional)</label>
+<textarea id="notes" placeholder="A style you'd drop, sizes, something not listed, etc."></textarea>
+</div>
+
+<details class="tally" style="margin-top:44px">
+<summary><h2 style="margin:0">For Balto: tally the picks</h2></summary>
+<p class="small">Copy the whole Slack thread and paste it here. Each guy counts once, and his latest message wins. Color wishes list which store items come in that color.</p>
+<textarea id="paste" placeholder="Paste the messages here"></textarea>
+<div class="tools" style="margin-top:10px"><button id="copyTally">Copy tally</button><span class="small" id="tallyInfo"></span></div>
+<div id="tally"></div>
+</details>
+
+<p class="small" style="margin-top:36px">Colors come straight from the F3 store on Company Casuals as of December 2026, minus youth sizes. Chip colors are approximate; tap "See it in the store" for real photos.</p>
+</div></main>
+
+<div class="bar"><div class="wrap">
+<div class="count" id="count">0 picks<small>Pick a shirt type and a color</small></div>
+<button class="btn send" id="send" aria-disabled="true">Copy my picks</button>
+<div class="toast" id="toast" aria-live="polite"></div>
+<textarea id="out" readonly aria-label="Your picks as text"></textarea>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<path id="g-tee" d="M30 20 L42 15 Q50 23 58 15 L70 20 L88 36 L78 47 L70 40 L70 88 L30 88 L30 40 L22 47 L12 36 Z"/>
+<path id="g-ls" d="M30 20 L42 15 Q50 23 58 15 L70 20 L84 32 L92 80 L82 82 L71 46 L70 88 L30 88 L29 46 L18 82 L8 80 L16 32 Z"/>
+<path id="g-sl" d="M31 18 L42 15 Q50 23 58 15 L69 18 Q73 30 73 40 L73 88 L27 88 L27 40 Q27 30 31 18 Z"/>
+<path id="g-tank" d="M36 12 L42 12 Q50 34 58 12 L64 12 Q65 30 74 40 L74 88 L26 88 L26 40 Q35 30 36 12 Z"/>
+</defs>
+</svg>
+
+<script>
+{
+const C={Black:'#111',White:'#fafafa',Blacktop:'#141414','True Navy':'#1b2a47',Navy:'#1f2a44','True Red':'#c8102e',Red:'#c8102e','True Royal':'#1f3fa0',Royal:'#1f3fa0','Iron Grey':'#4a4d52','Iron Grey Heather':'#5d6065','Atomic Blue':'#1e6fd9','Carolina Blue':'#7bafd4','Coyote Brown':'#81613c','Deep Orange':'#e05a1b','Deep Red':'#8b1a1a','Forest Green':'#1f4d2b',Gold:'#f0b323','Grey Concrete':'#b9b7b2','Grey Concrete Heather':'#a9a7a2','Lime Shock':'#a6d608',Maroon:'#5c1a28','Neon Orange':'#ff6a13','Neon Pink':'#ff3d8b','Neon Yellow':'#e6f700','Olive Drab Green':'#545a35',Purple:'#4b2a7b',Silver:'#c4c6c8','Woodland Brown':'#4b3a2a',Cardinal:'#8c1d2c','Kelly Green':'#1f8a3b',Sand:'#cbb68f','Tropic Blue':'#00a3c4','Vegas Gold':'#c5b358','True Navy Heather':'#34405a','True Royal Heather':'#3c5cb0','Charcoal Grey':'#3d3f42','Charcoal Grey Heather':'#55585c','Dark Smoke Grey':'#3f4246','Electric Blue':'#0072ce','Gear Grey':'#6b6e70','Ripped Red':'#c8102e','Green Shift':'#3ea55a','Pace Yellow':'#ffe000',Grey:'#8d9094','Black Frost':'#2b2b2d','Heathered Grey':'#a7a7a7','Grey Frost':'#8e9196','Navy Frost':'#2c3a55','Royal Frost':'#3553a5','Red Frost':'#b03a3a','Green Frost':'#2f5a3e','Military Green Frost':'#5b5e45','Maritime Frost':'#4a6d8c','Turquoise Frost':'#3aa5b0','Purple Frost':'#5d4a86','Heathered Neptune Blue':'#5f7f9d','Deepest Grey':'#3b3d40','Coyote Brown Heather':'#8a6e52','Flint Blue Heather':'#6f7f92','Aqua Heather':'#6fc3c9','Deep Orange Heather':'#d26a3a','Ochre Yellow Heather':'#c9a03a',Castlerock:'#6e6e6e','Midnight Navy':'#1a2338','Mod Grey Light Heather':'#c9c9c9','High-Vis Yellow':'#e4f000','Team Vegas Gold':'#c5b358','Mod Grey':'#c9c9c9'};
+const INV=[
+// type: sl ss ls qz hd cr · fab: perf soft cotton
+{c:'ST352',nm:'Sport-Tek Sleeveless Competitor Tee',t:'sl',f:'perf',id:8771572,cols:['Black','Lime Shock','Silver','True Navy','True Red','True Royal','White']},
+{c:'ST356',nm:'Sport-Tek Competitor Tank',t:'sl',f:'perf',id:16950846,cols:['Black','Iron Grey','True Navy','True Red','True Royal','White']},
+{c:'DT6300',nm:'District V.I.T. Muscle Tank',t:'sl',f:'soft',id:14338975,cols:['Black','Grey Frost','Royal Frost']},
+{c:'ST350',nm:'Sport-Tek Competitor Tee',t:'ss',f:'perf',id:7189828,cols:['Atomic Blue','Black','Cardinal','Carolina Blue','Coyote Brown','Deep Orange','Deep Red','Forest Green','Gold','Grey Concrete','Grey Concrete Heather','Iron Grey','Iron Grey Heather','Kelly Green','Lime Shock','Maroon','Neon Orange','Neon Pink','Neon Yellow','Olive Drab Green','Purple','Sand','Silver','Texas Orange','Tropic Blue','True Kelly Green','True Navy','True Navy Heather','True Red','True Royal','True Royal Heather','Vegas Gold','White','Woodland Brown']},
+{c:'OE320',nm:'OGIO Pulse Crew',t:'ss',f:'perf',id:10334416,cols:['Blacktop','Electric Blue','Gear Grey','Ripped Red']},
+{c:'RA7110SS',nm:'Richardson Clutch Tee',t:'ss',f:'perf',id:25061714,cols:['Black','Grey','Navy','Red','Royal','White']},
+{c:'ST700',nm:'Sport-Tek Ultimate Performance Crew',t:'ss',f:'perf',id:6828205,cols:['Black','Heather Grey','True Navy','True Red','True Royal','White']},
+{c:'1376842',nm:'Under Armour Team Tech Tee',t:'ss',f:'perf',id:25692523,cols:['Black','Carolina Blue','Castlerock','Forest Green','High-Vis Yellow','Maroon','Midnight Navy','Mod Grey Light','Red','Royal','Team Vegas','White']},
+{c:'MGFITRJVXSS',nm:'MudGear Fitted Performance Shirt VX',t:'ss',f:'perf',id:22806963,cols:['Black']},
+{c:'MGLOOSETVXSS',nm:'MudGear Loose Fit Performance Shirt VX',t:'ss',f:'perf',id:22807213,cols:['Black']},
+{c:'ST370',nm:'Sport-Tek CamoHex Tee',t:'ss',f:'perf',camo:1,id:10334481,cols:['Deep Red','Forest Green','Iron Grey','Lime Shock','Maroon','Neon Orange','Purple','True Navy','True Royal','White']},
+{c:'ST375',nm:'Sport-Tek Drift Camo Tee',t:'ss',f:'perf',camo:1,id:21231875,cols:['Black','Olive Drab Green','Silver','True Navy','True Royal','White']},
+{c:'ST376',nm:'Sport-Tek Drift Camo Colorblock Tee',t:'ss',f:'perf',camo:1,id:21231878,cols:['Black','Olive Drab Green','Silver','True Navy','True Royal','White']},
+{c:'ST460',nm:'Sport-Tek Digi Camo Tee',t:'ss',f:'perf',camo:1,id:16950906,cols:['Black','Grey Concrete','Olive Drab Green','True Navy','True Red','True Royal','White']},
+{c:'DM130',nm:'District Perfect Tri Tee',t:'ss',f:'soft',id:11374729,cols:['Apricot','Aqua Heather','Black','Black Frost','Blush Frost','Bright Blue','Carnation Pink','Charcoal','Classic Red','Coyote Brown Heather','Deep Orange Heather','Deep Royal','Deepest Grey','Desert Tan Heather','Eucalyptus Blue','Flint Blue Heather','Fuchsia Frost','Gold','Green Frost','Grey Frost','Heathered Charcoal','Heathered Dusty Peach','Heathered Dusty Sage','Heathered Forest Green','Heathered Grey','Heathered Lavender','Heathered Neptune Blue','Heathered Russet','Heathered Teal','Ice Blue','Jewel Green','Lemongrass','Maritime Frost','Maroon Frost','Military Green Frost','Natural','Navy Frost','New Navy','Oatmeal Heather','Ochre Yellow Heather','Purple Frost','Red Frost','Royal Frost','Sea Mist','Soft Lilac','Soft Yellow','Storm Cloud','Tanzanite','Turquoise Frost','White','White Smoke']},
+{c:'AL2004',nm:'Allmade Unisex Tri-Blend Tee',t:'ss',f:'soft',id:17579893,cols:['Aluminum Grey','Azure Blue','Bright White','Deep Black','Deep Sea Green','Desert Sun','Earthy Brown','Enviro Green','Fairly White','Herb Green','Huckleberry','I Like You Blue','Night Sky Navy','Olive You Green','Orange You Fancy','Rebel Blue','Rise Up Red','Space Black','Suncatcher Gold','Terrain Grey','Vino Red','Vintage Rose']},
+{c:'ST350LS',nm:'Sport-Tek Long Sleeve Competitor Tee',t:'ls',f:'perf',id:7189834,cols:['Atomic Blue','Black','Carolina Blue','Coyote Brown','Deep Orange','Deep Red','Forest Green','Gold','Grey Concrete','Grey Concrete Heather','Iron Grey','Iron Grey Heather','Lime Shock','Maroon','Neon Orange','Neon Pink','Neon Yellow','Olive Drab Green','Purple','Silver','True Navy','True Red','True Royal','White','Woodland Brown']},
+{c:'OE321',nm:'OGIO Long Sleeve Pulse Crew',t:'ls',f:'perf',id:13043349,cols:['Blacktop','Electric Blue','Gear Grey']},
+{c:'RA7110LS',nm:'Richardson Clutch Long Sleeve Tee',t:'ls',f:'perf',id:25061717,cols:['Black','Grey','Navy','Red','Royal','White']},
+{c:'ST700LS',nm:'Sport-Tek Long Sleeve Ultimate Performance Crew',t:'ls',f:'perf',id:7355049,cols:['Black','Heather Grey','True Navy','True Royal','White']},
+{c:'ST460LS',nm:'Sport-Tek Long Sleeve Digi Camo Tee',t:'ls',f:'perf',camo:1,id:16950912,cols:['Black','Grey Concrete','Olive Drab Green','True Navy','White']},
+{c:'ST376LS',nm:'Sport-Tek Drift Camo Colorblock Long Sleeve Tee',t:'ls',f:'perf',camo:1,id:21231883,cols:['Black','Olive Drab Green','Silver','True Navy','True Royal','White']},
+{c:'ST850',nm:'Sport-Tek Sport-Wick Stretch 1/4-Zip',t:'qz',f:'perf',id:6832380,cols:['Black','Charcoal Grey','Charcoal Grey Heather','Deep Red','Ecru','Forest Green','Maroon','Olive Drab Green','Silver','True Navy','True Navy Heather','True Red','True Royal','True Royal Heather','White']},
+{c:'NKBV6044',nm:'Nike Dry 1/2-Zip Cover-Up',t:'qz',f:'perf',id:16380966,cols:['Black','Black Heather','Gym Blue','Navy Heather']},
+{c:'F244',nm:'Sport-Tek Sport-Wick Fleece Hoodie',t:'hd',f:'perf',id:1280027,cols:['Black','Coyote Brown','Dark Smoke Grey','Deep Orange','Deep Red','Forest Green','Iron Grey','Kelly Green','Maroon','Navy','Olive Drab Green','Silver','True Royal','White','Woodland Brown']},
+{c:'RA7110LSH',nm:'Richardson Clutch Long Sleeve Hoodie',t:'hd',f:'perf',id:25061692,cols:['Black','Grey','Navy','Red','Royal','White']},
+{c:'MGPERFHOODIE',nm:'MudGear All-Weather Warrior Hoodie',t:'hd',f:'perf',id:22807045,cols:['Black']},
+{c:'ST240',nm:'Sport-Tek CamoHex Fleece Hoodie',t:'hd',f:'perf',camo:1,id:10334458,cols:['Dark Smoke Grey','True Royal','White']},
+{c:'ST406',nm:'Sport-Tek Tri-Blend Wicking Hoodie',t:'hd',f:'soft',id:16950814,cols:['Black Triad Solid','Dark Grey Heather','Light Grey Heather','True Navy Heather','True Royal Heather']},
+{c:'CTK288',nm:'Carhartt Midweight Hooded Logo Sweatshirt',t:'hd',f:'cotton',id:18996795,cols:['Black','Carbon Heather','Carhartt Brown','Heather Grey','New Navy']},
+{c:'CT100615',nm:'Carhartt Rain Defender Paxton Hoodie',t:'hd',f:'cotton',id:15423003,cols:['Black','Carbon Heather','New Navy']},
+{c:'CTK121',nm:'Carhartt Midweight Hooded Sweatshirt',t:'hd',f:'cotton',id:15422996,cols:['Black','Brite Lime','Brite Orange','Carbon Heather','Heather Grey','Moss','New Navy']},
+{c:'PC78',nm:'Port & Co Core Fleece Crewneck',t:'cr',f:'cotton',id:6832601,cols:['Ash','Athletic Heather','Black Heather','Candy Pink','Carolina Blue','Charcoal','Cherry Blossom','Coyote Brown','Dark Chocolate Brown','Dark Green','Dark Heather Grey','Gold','Graphite Heather','Heather Navy','Heather Red','Heather Royal','Jet Black','Kelly','Light Blue','Light Sand','Lime','Maroon','Medium Grey','Natural','Navy','Neon Blue','Neon Pink','Neon Yellow','Olive Drab Green','Orange','Purple','Red','Royal','S. Orange','Sand','Sangria','Steel Blue','True Royal','White','Woodland Brown']},
+{c:'CTK124',nm:'Carhartt Midweight Crewneck',t:'cr',f:'cotton',id:15423002,cols:['Black','Carbon Heather','Heather Grey','New Navy']}
+];
+const FAM_RULES=[
+['Neon',/neon|lime shock|brite lime|high-vis|^lime$|brite orange/i],
+['Pink',/pink|rose|blush|fuchsia|carnation|cherry blossom|dusty peach|apricot/i],
+['Purple',/purple|lavender|lilac|huckleberry|tanzanite/i],
+['Black',/black|blacktop/i],
+['White & cream',/white|ecru|natural|oatmeal/i],
+['Charcoal',/charcoal|iron grey|dark smoke|deepest grey|carbon|castlerock|graphite|dark grey|dark heather grey|storm cloud|terrain grey/i],
+['Grey',/grey|gray|silver|ash|aluminum|athletic heather|concrete/i],
+['Light blue & teal',/carolina|light blue|ice blue|tropic|sea mist|aqua|turquoise|teal/i],
+['Navy',/navy|midnight/i],
+['Blue',/royal|electric blue|atomic|bright blue|gym blue|rebel blue|azure|i like you blue|neptune|flint blue|steel blue|maritime|eucalyptus/i],
+['Maroon',/maroon|cardinal|vino|sangria|deep red|russet/i],
+['Red',/\bred\b/i],
+['Olive & army',/olive|military|drab|moss|sage|herb|lemongrass/i],
+['Green',/green|kelly|jewel/i],
+['Brown & tan',/brown|coyote|woodland|chocolate|desert tan|sand|earthy/i],
+['Orange',/orange/i],
+['Yellow & gold',/gold|yellow|vegas|ochre|suncatcher|desert sun/i],
+];
+const fam=c=>{for(const [f,r] of FAM_RULES)if(r.test(c))return f;return 'Other'};
+
+const STORE='https://www.companycasuals.com/F3StandardPackage/b.jsp?id=';
+const byCode=Object.fromEntries(INV.map(p=>[p.c,p]));
+const FAMHEX={'Black':'#111','White & cream':'#f3efe6','Grey':'#b5b7ba','Charcoal':'#45484c','Navy':'#1b2a47','Blue':'#1f4fb4','Light blue & teal':'#5fb6d0','Red':'#c8102e','Maroon':'#5c1a28','Pink':'#ec7aa6','Orange':'#e8641f','Yellow & gold':'#f0b323','Green':'#1f7a3e','Olive & army':'#5a5e3a','Brown & tan':'#7a5a3a','Purple':'#5b3a8c','Neon':'#c6f000','Other':'#888'};
+const FAMORDER=Object.keys(FAMHEX);
+const hex=n=>C[n]||FAMHEX[fam(n)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=f=>`fill="${f}" stroke="rgba(255,255,255,.35)" stroke-width="1.2" stroke-linejoin="round"`;
+const glyph=(g,fill)=>{
+ if(g==='hood')return `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#g-ls" ${st(fill)}/><path d="M37 20 Q38 4 50 4 Q62 4 63 20 Q50 28 37 20Z" ${st(fill)}/><path d="M38 62 H62 L66 76 H34 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></svg>`;
+ if(g==='zip')return `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#g-ls" ${st(fill)}/><path d="M41 15 L41 9 L59 9 L59 15" ${st(fill)}/><path d="M50 12 V46" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/></svg>`;
+ if(g==='crew')return `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#g-ls" ${st(fill)}/><path d="M30 82 H70" stroke="rgba(255,255,255,.45)" stroke-width="3"/></svg>`;
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#g-${g}" ${st(fill)}/></svg>`;
+};
+
+/* ---------- simple mode data ---------- */
+const TYPES=[
+ {k:'sl',label:'Tank / sleeveless',g:'tank'},
+ {k:'ss',label:'Short-sleeve tee',g:'tee'},
+ {k:'ls',label:'Long-sleeve tee',g:'ls'},
+ {k:'qz',label:'Quarter-zip',g:'zip'},
+ {k:'hd',label:'Hoodie',g:'hood'},
+ {k:'cr',label:'Crewneck sweatshirt',g:'crew'}];
+const FABS={perf:{label:'Performance',hint:'wicking, workout feel'},soft:{label:'Soft / casual',hint:'tri-blend or cotton tee feel'},cotton:{label:'Cotton fleece',hint:'classic sweatshirt, Carhartt'}};
+const typeBy=Object.fromEntries(TYPES.map(t=>[t.k,t]));
+const prodsOf=k=>INV.filter(p=>p.t===k);
+const matches=(p,w)=>(!w.fab.length||w.fab.includes(p.f))&&((w.pat.includes('solid')&&!p.camo)||(w.pat.includes('camo')&&p.camo));
+const famsFor=(k,w)=>{const s=new Set();prodsOf(k).filter(p=>matches(p,w)).forEach(p=>p.cols.forEach(c=>s.add(fam(c))));return FAMORDER.filter(f=>s.has(f))};
+const wishTokens=w=>{const t=w.fab.map(f=>FABS[f].label);
+ if(w.pat.includes('camo'))t.push(w.pat.includes('solid')?'Solid or camo':'Camo');return t};
+
+/* ---------- exact mode data (the printer's current list) ---------- */
+const EXACT=[
+ {n:1,c:'ST350',type:'Short sleeve',g:'tee',cur:['Black']},
+ {n:2,c:'ST350LS',type:'Long sleeve',g:'ls',cur:['Black']},
+ {n:3,c:'ST352',type:'Sleeveless',g:'sl',cur:['Black']},
+ {n:4,c:'ST356',type:'Tank',g:'tank',cur:['Black']},
+ {n:5,c:'OE320',type:'Short sleeve',g:'tee',cur:['Blacktop']},
+ {n:6,c:'DM130',type:'Lifestyle tee',g:'tee',cur:['Black Frost','Heathered Grey']},
+ {n:7,c:'ST850',type:'Quarter-zip',g:'zip',cur:['Black']},
+ {n:8,c:'F244',type:'Hoodie',g:'hood',cur:['Black']},
+ {n:9,c:'OE321',type:'Long sleeve',g:'ls',cur:['Blacktop']},
+ {n:10,c:'RA7110SS',type:'Short sleeve',g:'tee',cur:['Black']},
+ {n:11,c:'1376842',type:'Short sleeve',g:'tee',cur:['Black']},
+ {n:12,c:'MGFITRJVXSS',type:'Short sleeve, fitted',g:'tee',cur:['Black']},
+ {n:13,c:'MGLOOSETVXSS',type:'Short sleeve, loose',g:'tee',cur:['Black']}
+].map(e=>({...e,nm:byCode[e.c].nm,cols:byCode[e.c].cols,id:byCode[e.c].id}));
+
+/* ---------- state ---------- */
+let picks={},wish={},name='',notes='',mode='colors';
+try{const s=JSON.parse(localStorage.getItem('f3picks2')||'{}');picks=s.picks||{};wish=s.wish||{};name=s.name||'';notes=s.notes||''}catch(e){}
+for(const k of Object.keys(wish))if(!typeBy[k])delete wish[k];
+const save=()=>{try{localStorage.setItem('f3picks2',JSON.stringify({picks,wish,name,notes}))}catch(e){}};
+
+/* ---------- simple mode render ---------- */
+const typesEl=document.getElementById('types'),wishesEl=document.getElementById('wishes'),nowish=document.getElementById('nowish');
+const renderTypes=()=>{typesEl.innerHTML=TYPES.map(t=>{const n=prodsOf(t.k).length;
+ return `<button class="type" data-type="${t.k}" aria-pressed="${!!wish[t.k]}">${glyph(t.g,'currentColor')}<span>${esc(t.label)}</span><small>${n} in the store</small></button>`}).join('')};
+const renderWish=k=>{const t=typeBy[k],w=wish[k];
+ const fabsHere=[...new Set(prodsOf(k).map(p=>p.f))];
+ const camoHere=prodsOf(k).some(p=>p.camo);
+ const fams=famsFor(k,w);
+ w.fams=w.fams.filter(f=>fams.includes(f));
+ const fabRow=fabsHere.length>1?`<div class="row"><span class="lbl">Fabric</span>
+  <button class="seg" data-k="${k}" data-fab="" aria-pressed="${!w.fab.length}">Any</button>
+  ${fabsHere.map(f=>`<button class="seg" data-k="${k}" data-fab="${f}" aria-pressed="${w.fab.includes(f)}" title="${esc(FABS[f].hint)}">${esc(FABS[f].label)}</button>`).join('')}</div>`
+  :`<p class="hint">All ${esc(FABS[fabsHere[0]].label.toLowerCase())} fabric (${esc(FABS[fabsHere[0]].hint)}).</p>`;
+ const patRow=camoHere?`<div class="row"><span class="lbl">Pattern</span>
+  <button class="seg" data-k="${k}" data-pat="solid" aria-pressed="${w.pat.includes('solid')}">Solid</button>
+  <button class="seg" data-k="${k}" data-pat="camo" aria-pressed="${w.pat.includes('camo')}">Camo</button></div>`:'';
+ const famRow=fams.length?`<div class="fams">${fams.map(f=>`<button class="btn fam" data-k="${k}" data-fam="${esc(f)}" aria-pressed="${w.fams.includes(f)}"><i style="background:${FAMHEX[f]}"></i>${esc(f)}</button>`).join('')}</div>`
+  :`<p class="empty">Nothing in the store matches that combo. Try another fabric.</p>`;
+ return `<div class="wish${w.fams.length?' has-pick':''}" id="w-${k}">
+  <div class="whead">${glyph(t.g,'currentColor')}<h3 style="margin:0">${esc(t.label)}</h3><button data-remove="${k}">Remove</button></div>
+  ${fabRow}${patRow}
+  <div class="row"><span class="lbl">Colors</span><span class="hint">Tap every color you'd buy.</span></div>
+  ${famRow}</div>`};
+const renderWishes=()=>{const ks=TYPES.map(t=>t.k).filter(k=>wish[k]);
+ wishesEl.innerHTML=ks.map(renderWish).join('');nowish.hidden=ks.length>0};
+typesEl.addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;const k=b.dataset.type;
+ if(wish[k])delete wish[k];else wish[k]={fab:[],pat:['solid'],fams:[]};
+ renderTypes();renderWishes();refresh();
+ if(wish[k])document.getElementById('w-'+k)?.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})});
+wishesEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.remove){delete wish[b.dataset.remove];renderTypes();renderWishes();refresh();return}
+ const k=b.dataset.k,w=wish[k];if(!w)return;
+ if('fab' in b.dataset){const f=b.dataset.fab;if(!f)w.fab=[];else{const i=w.fab.indexOf(f);i>=0?w.fab.splice(i,1):w.fab.push(f)}}
+ else if(b.dataset.pat){const p=b.dataset.pat;const i=w.pat.indexOf(p);i>=0?w.pat.splice(i,1):w.pat.push(p);if(!w.pat.length)w.pat=['solid']}
+ else if(b.dataset.fam){const f=b.dataset.fam;const i=w.fams.indexOf(f);i>=0?w.fams.splice(i,1):w.fams.push(f)}
+ document.getElementById('w-'+k).outerHTML=renderWish(k);refresh()});
+
+/* ---------- exact mode render ---------- */
+const chip=(it,c)=>{const isCur=it.cur.includes(c);const on=(picks[it.n]||[]).includes(c);const lab=isCur?`${c} (already ordered)`:c;
+ return `<button class="chip" data-n="${it.n}" data-c="${esc(c)}" title="${esc(lab)}" aria-label="${esc(lab)}" aria-pressed="${on}"${isCur?' disabled':''}><span style="background:${hex(c)}"></span></button>`};
+const card=it=>{const has=it.cols.length>1;const two=it.cur.length>1;
+ return `<article class="card" id="c${it.n}" data-n="${it.n}" data-has="${has?'yes':'no'}">
+ <div class="top"><div class="pic${two?' two':''}">${it.cur.map(c=>glyph(it.g,hex(c))).join('')}</div>
+ <div><div class="num">#${it.n} · ${esc(it.c)}</div><div class="nm">${esc(it.nm)}</div><div class="code">${esc(it.type)}</div></div></div>
+ <div class="meta"><span class="tag${has?'':' no'}">${has?it.cols.length+' colors':'Black only'}</span><span>Ordered in: <strong style="color:var(--ink)">${esc(it.cur.join(' + '))}</strong></span></div>
+ ${has?`<div class="chips">${it.cols.map(c=>chip(it,c)).join('')}</div><p class="picked" aria-live="polite"></p>
+ <details><summary>Color names</summary>${esc(it.cols.join(', '))}</details>`
+ :`<p class="note">The store only carries this one in black. Keep it or use the slot for something else.</p>`}
+ ${two?`<p class="note">Already ordered in two colors (dashed chips). Pick a third if you want one.</p>`:''}
+ <a class="ph" href="${STORE}${it.id}" target="_blank" rel="noopener">See it in the store ↗</a>
+ </article>`};
+const grid=document.getElementById('grid');
+grid.innerHTML=EXACT.map(card).join('');
+grid.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;
+ const n=b.dataset.n,c=b.dataset.c;const arr=picks[n]||[];const i=arr.indexOf(c);
+ if(i>=0)arr.splice(i,1);else arr.push(c);if(arr.length)picks[n]=arr;else delete picks[n];
+ b.setAttribute('aria-pressed',String(i<0));refresh()});
+const fbtns=[...document.querySelectorAll('[data-f]')];
+fbtns.forEach(b=>b.addEventListener('click',()=>{fbtns.forEach(x=>x.setAttribute('aria-pressed',x===b));const f=b.dataset.f;
+ grid.querySelectorAll('.card').forEach(c=>{const mine=(picks[c.dataset.n]||[]).length>0;c.hidden=!(f==='all'||(f==='mine'?mine:c.dataset.has===f))})}));
+
+/* ---------- modes ---------- */
+const HINT={colors:'Don’t care about brands? Pick a shirt type, a fabric if you care, and the colors you’d buy.',styles:'Know exactly which shirt you want? Tap colors on the specific styles on the order list.'};
+const setMode=m=>{mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+ document.getElementById('p-colors').hidden=m!=='colors';document.getElementById('p-styles').hidden=m!=='styles';
+ document.getElementById('modehint').textContent=HINT[m]+' You can use both; everything goes in one message.'};
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);try{history.replaceState(null,'','#'+b.dataset.mode)}catch(e){location.hash=b.dataset.mode}}));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='colors'||h==='styles')setMode(h)});
+
+/* ---------- message + bar ---------- */
+const nmIn=document.getElementById('nm'),notesIn=document.getElementById('notes');
+nmIn.value=name;notesIn.value=notes;
+const send=document.getElementById('send'),countEl=document.getElementById('count'),toast=document.getElementById('toast'),out=document.getElementById('out');
+const total=()=>Object.values(picks).reduce((a,v)=>a+v.length,0)+Object.values(wish).reduce((a,w)=>a+w.fams.length,0);
+const message=()=>{
+ const wl=TYPES.filter(t=>wish[t.k]&&wish[t.k].fams.length).map(t=>{const w=wish[t.k];const tok=wishTokens(w);return `${t.label}${tok.length?` (${tok.join(', ')})`:''}: ${w.fams.join(', ')}`});
+ const el=EXACT.filter(it=>(picks[it.n]||[]).length).map(it=>`#${it.n} ${it.nm} (${it.type}, ${it.c}): ${picks[it.n].join(', ')}`);
+ let t=`F3 gear picks from ${name.trim()||'(no name)'}:\n`;
+ const lines=[...wl,...el];t+=lines.length?lines.join('\n'):'No color changes, black is fine.';
+ if(notes.trim())t+=`\nNotes: ${notes.trim()}`;return t};
+const refresh=()=>{
+ grid.querySelectorAll('.card').forEach(el=>{const p=picks[el.dataset.n]||[];el.classList.toggle('has-pick',p.length>0);
+  const pe=el.querySelector('.picked');if(pe){pe.innerHTML='';if(p.length){const b=document.createElement('b');b.textContent='You want: ';pe.append(b,document.createTextNode(p.join(', ')))}}});
+ const t=total();
+ countEl.firstChild.textContent=`${t} pick${t===1?'':'s'}`;
+ countEl.querySelector('small').textContent=!name.trim()?'Add your F3 name at the top':(t?'Ready: tap Copy my picks':'Pick a shirt type and a color');
+ send.setAttribute('aria-disabled',String(!(name.trim()&&(t>0||notes.trim()))));
+ save()};
+nmIn.addEventListener('input',()=>{name=nmIn.value;refresh()});
+notesIn.addEventListener('input',()=>{notes=notesIn.value;refresh()});
+const copyMsg=async where=>{
+ if(!name.trim()){toast.textContent='Add your F3 name at the top first.';nmIn.focus();return}
+ const t=message();
+ try{await navigator.clipboard.writeText(t);toast.textContent=`Copied. Paste it ${where}.`;out.style.display='none'}
+ catch(err){out.value=t;out.style.display='block';out.select();toast.textContent='Select the text below, copy it, and paste it '+where+'.'}};
+send.addEventListener('click',()=>{if(send.getAttribute('aria-disabled')==='true')return;copyMsg('in the F3 gear thread in Slack')});
+
+/* ---------- Balto's tally ---------- */
+const paste=document.getElementById('paste'),tallyEl=document.getElementById('tally'),tallyInfo=document.getElementById('tallyInfo');
+const FABBY=Object.fromEntries(Object.entries(FABS).map(([k,v])=>[v.label.toLowerCase(),k]));
+const TYPEBYLABEL=Object.fromEntries(TYPES.map(t=>[t.label.toLowerCase(),t.k]));
+const wishRe=new RegExp('^('+TYPES.map(t=>t.label.replace(/[\/]/g,'\\/')).join('|')+')(?:\\s*\\(([^)]*)\\))?:\\s*(.+)$','i');
+let tallyText='';
+const table=(heads,rows)=>{const tbl=document.createElement('table');tbl.className='stack';
+ const tr0=document.createElement('tr');heads.forEach(h=>{const th=document.createElement('th');th.textContent=h;tr0.append(th)});
+ const th=document.createElement('thead');th.append(tr0);const tb=document.createElement('tbody');
+ for(const r of rows){const tr=document.createElement('tr');r.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.dataset.l=heads[i];tr.append(td)});tb.append(tr)}
+ tbl.append(th,tb);return tbl};
+const runTally=()=>{
+ const people={};let who=null;
+ for(const raw of paste.value.split(/\r?\n/)){
+  const line=raw.trim();
+  const h=line.match(/F3 gear picks from (.+?):\s*$/i);
+  if(h){who=h[1].trim();people[who.toLowerCase()]={name:who,picks:{},wishes:[],notes:''};continue}
+  if(!who)continue;const p=people[who.toLowerCase()];
+  const m=line.match(/^#(\d+)\b.*\):\s*(.+)$/);
+  if(m){p.picks[m[1]]=m[2].split(/\s*,\s*/).filter(Boolean);continue}
+  const w=line.match(wishRe);
+  if(w){const k=TYPEBYLABEL[w[1].toLowerCase()];const tok=(w[2]||'').split(/\s*,\s*/).filter(Boolean);
+   const fab=tok.map(x=>FABBY[x.toLowerCase()]).filter(Boolean);
+   const pat=tok.some(x=>/solid or camo/i.test(x))?['solid','camo']:tok.some(x=>/^camo$/i.test(x))?['camo']:['solid'];
+   p.wishes.push({k,fab,pat,label:w[1]+(w[2]?` (${w[2]})`:''),fams:w[3].split(/\s*,\s*/).filter(Boolean)});continue}
+  const nt=line.match(/^Notes:\s*(.+)$/i);if(nt)p.notes=nt[1]}
+ const list=Object.values(people);
+ const ex={},wi={};
+ for(const p of list){
+  for(const [n,cols] of Object.entries(p.picks))for(const c of cols){const k=n+'|'+c;(ex[k]=ex[k]||{n:+n,c,who:[]}).who.push(p.name)}
+  for(const w of p.wishes)for(const f of w.fams){const k=w.label+'|'+f;(wi[k]=wi[k]||{w,f,who:[]}).who.push(p.name)}}
+ const exRows=Object.values(ex).sort((a,b)=>b.who.length-a.who.length||a.n-b.n);
+ const wiRows=Object.values(wi).sort((a,b)=>b.who.length-a.who.length);
+ const nmEx=n=>{const it=EXACT.find(i=>i.n===n);return it?`#${n} ${it.nm} (${it.type})`:`#${n}`};
+ const storeFor=r=>prodsOf(r.w.k).filter(p=>matches(p,r.w)).map(p=>{const cs=p.cols.filter(c=>fam(c)===r.f);return cs.length?`${p.c} ${cs.join('/')}`:''}).filter(Boolean).join(' · ')||'none';
+ tallyInfo.textContent=list.length?`${list.length} guy${list.length===1?'':'s'}`:'';
+ tallyEl.innerHTML='';if(!list.length){tallyText='';return}
+ const parts=[];
+ if(wiRows.length){const h=document.createElement('h3');h.textContent='Color wishes';h.style.marginTop='16px';
+  tallyEl.append(h,table(['Votes','Type','Color','Who','In the store'],wiRows.map(r=>[r.who.length,r.w.label,r.f,r.who.join(', '),storeFor(r)])));
+  parts.push('COLOR WISHES\n'+wiRows.map(r=>`${r.who.length} × ${r.w.label}: ${r.f} (${r.who.join(', ')}) → store: ${storeFor(r)}`).join('\n'))}
+ if(exRows.length){const h=document.createElement('h3');h.textContent='Exact style picks';h.style.marginTop='16px';
+  tallyEl.append(h,table(['Votes','Style','Color','Who'],exRows.map(r=>[r.who.length,nmEx(r.n),r.c,r.who.join(', ')])));
+  parts.push('EXACT STYLE PICKS\n'+exRows.map(r=>`${r.who.length} × ${nmEx(r.n)}: ${r.c} (${r.who.join(', ')})`).join('\n'))}
+ const notesList=list.filter(p=>p.notes);
+ if(notesList.length){const h=document.createElement('h3');h.textContent='Notes';h.style.marginTop='16px';const ul=document.createElement('ul');
+  for(const p of notesList){const li=document.createElement('li');li.textContent=`${p.name}: ${p.notes}`;ul.append(li)}tallyEl.append(h,ul);
+  parts.push('NOTES\n'+notesList.map(p=>`${p.name}: ${p.notes}`).join('\n'))}
+ tallyText=`F3 gear tally (${list.length} guys)\n\n`+parts.join('\n\n')};
+paste.addEventListener('input',runTally);
+document.getElementById('copyTally').addEventListener('click',async()=>{
+ if(!tallyText){tallyInfo.textContent='Paste some messages first.';return}
+ try{await navigator.clipboard.writeText(tallyText);tallyInfo.textContent='Tally copied.'}
+ catch(e){let t=document.getElementById('tallyOut');if(!t){t=document.createElement('textarea');t.id='tallyOut';t.readOnly=true;tallyEl.before(t)}
+  t.value=tallyText;t.select();tallyInfo.textContent='Copy is blocked here. Select the text in the box below and copy it.'}});
+
+/* ---------- start ---------- */
+renderTypes();renderWishes();
+setMode(location.hash==='#styles'?'styles':'colors');
+refresh();
+}
+</script>
+</body>
+</html>
